@@ -1,7 +1,7 @@
 import { createServer } from 'node:http';
-import { createApp } from './server.mjs';
 
 let application = null;
+let initializationFailed = false;
 
 const server = createServer((req, res) => {
     if (application) {
@@ -13,7 +13,9 @@ const server = createServer((req, res) => {
     });
 
     res.end(JSON.stringify({
-        error: 'Server is initializing. Please try again.'
+        error: initializationFailed
+            ? 'Application initialization failed.'
+            : 'Server is initializing. Please try again.'
     }));
 });
 
@@ -23,11 +25,13 @@ server.listen(PORT, () => {
     console.log(`Server listening on port ${PORT}`);
 });
 
-createApp()
+import('./server.mjs')
+    .then(({ createApp }) => createApp())
     .then(({ app }) => {
         application = app;
         console.log('Application and database initialized');
     })
     .catch((error) => {
+        initializationFailed = true;
         console.error('Initialization failed:', error);
     });

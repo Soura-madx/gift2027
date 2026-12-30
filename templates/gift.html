@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#100d26">
+<title>A Little Adventure for Us</title>
+<script type="application/json" id="gift-config">
+{
+  "recipient":"My favourite person",
+  "sender":"Someone who loves you",
+  "year":2027,
+  "opening":"I made a tiny world for you, full of wishes, memories and little surprises. Shall we explore it together?",
+  "wishes":[["A wish for your smile","May the smallest things bring you the biggest happiness."],["A wish for your dreams","May every dream you hold close find its way into reality."],["A wish for us","May we always find reasons to laugh, to care, and to choose each other."]],
+  "letter":"Thank you for making this past year a little brighter. I hope the next one is gentle with you, your heart stays full, and every dream you are scared to say out loud comes true. Whatever the year brings, please never forget how much you mean to me.",
+  "voiceText":"Hey, my favourite person. I just wanted to remind you that you are loved, you are special, and I am so lucky to know you. I hope this little surprise made you smile. Happy New Year!",
+  "voice":"",
+  "voices":[],
+  "photos":[],
+  "closing":"Here's to more laughter, more memories, and a whole new year of being us.",
+  "showEditor":true
+}
+</script>
+<style>
+:root{--ink:#fff8f0;--muted:#cdbedb;--pink:#ffaac6;--gold:#ffdb9f;--deep:#100c23;--line:#fcd6d629}
+*{box-sizing:border-box}html{min-height:100%;background:#100c23}body{margin:0;color:var(--ink);font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100svh;overflow-x:hidden}button,input,textarea{font:inherit}button{cursor:pointer;color:inherit;-webkit-tap-highlight-color:transparent}button:disabled{opacity:.48;cursor:default}button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid #ffe0b6;outline-offset:4px}button:active:not(:disabled){transform:scale(.97)}[hidden]{display:none!important}
+.atmosphere{position:fixed;inset:0;z-index:-3;overflow:hidden;background:radial-gradient(ellipse at 50% 20%,#432b52 0,transparent 46%),radial-gradient(ellipse at 15% 85%,#672c4d 0,transparent 44%),linear-gradient(155deg,#15132e,#170e28 80%);transition:background 1s ease}
+body[data-scene="2"] .atmosphere{background:radial-gradient(ellipse at 50% 70%,#344b45,transparent 50%),linear-gradient(#101c37,#101f30 65%,#15372d)}
+body[data-scene="3"] .atmosphere{background:radial-gradient(ellipse at 50% 48%,#472447,transparent 55%),linear-gradient(#21152f,#170f2d)}
+body[data-scene="4"] .atmosphere,body[data-scene="5"] .atmosphere{background:radial-gradient(ellipse at 50% 30%,#64547a,transparent 55%),linear-gradient(#242b52,#534365 65%,#95565e)}
+body[data-scene="6"] .atmosphere{background:radial-gradient(ellipse at 50% 37%,#815158,transparent 68%),linear-gradient(#352639,#39252e)}
+body[data-scene="7"] .atmosphere,body[data-scene="8"] .atmosphere{background:radial-gradient(ellipse at 50% 40%,#67425e,transparent 55%),linear-gradient(#20152e,#2b1835)}
+body[data-scene="9"] .atmosphere{background:radial-gradient(ellipse at 50% 38%,#68406c,transparent 55%),linear-gradient(#14132d,#2f1534)}
+#sky,#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}#sky{z-index:-1}#fx{z-index:10}.vignette{position:fixed;inset:0;pointer-events:none;z-index:-1;box-shadow:inset 0 0 130px #08081590}
+.shell{width:min(100%,880px);margin:auto;min-height:100svh;display:flex;flex-direction:column;align-items:center;padding:max(14px,env(safe-area-inset-top)) 18px max(14px,env(safe-area-inset-bottom));position:relative;z-index:1}
+.top{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.brand{font:italic 18px Georgia,serif;color:#ffdfc2;display:flex;align-items:center;gap:7px}.brand b{font-style:normal;color:#ffadc9;font-size:23px}
+.tools{display:flex;gap:8px;align-items:center}
+.icon-btn{width:42px;height:42px;border:1px solid var(--line);border-radius:50%;background:#ffffff0c;display:grid;place-items:center;font-size:19px}
+.journey-track{display:flex;gap:5px;width:min(100%,450px);margin:16px auto 0}
+.journey-track span{height:3px;flex:1;border-radius:4px;background:#ffecf02a;transition:.4s}.journey-track span.done{background:#ffd599;box-shadow:0 0 8px #ffc49275}
+.scene-host{width:100%;flex:1;display:grid;align-items:center;justify-items:center;padding:17px 0}
+.scene{display:none;max-width:570px;width:100%;flex-direction:column;align-items:center;text-align:center;gap:13px;animation:enter .7s cubic-bezier(.2,.75,.15,1) both}.scene.active{display:flex}
+.scene.exiting{animation:exit .32s ease both;pointer-events:none}
+@keyframes enter{from{opacity:0;transform:translateY(25px) scale(.96);filter:blur(7px)}to{opacity:1;transform:none;filter:none}}@keyframes exit{to{opacity:0;transform:translateY(-17px) scale(1.035);filter:blur(6px)}}
+.kicker{font-size:12px;font-weight:650;letter-spacing:.17em;text-transform:uppercase;color:var(--gold);margin:0}
+h1,h2,p{margin:0}h1,h2{font:400 clamp(37px,8.8vw,62px)/1.04 Georgia,"Times New Roman",serif;letter-spacing:-.041em}h1{font-size:clamp(46px,10vw,78px)}.accent{color:var(--pink);font-style:italic}.lead{max-width:430px;font-size:16px;line-height:1.62;color:var(--muted)}
+.btn{min-height:51px;padding:13px 26px;border:0;border-radius:999px;font-weight:750;color:#46253c;background:linear-gradient(120deg,#ffe6ba,#ffb4d0);box-shadow:0 8px 28px #f6a1b435,inset 0 1px 1px #fff9;transition:transform .18s,box-shadow .18s;min-width:205px}.btn:hover:not(:disabled){box-shadow:0 8px 40px #f6a1b46a;transform:translateY(-2px)}.btn.secondary{background:#ffe6ee0c;color:#ffe0c4;border:1px solid #fce0cb45;box-shadow:none}.small-btn{border:0;background:transparent;color:#e6cce2;text-underline-offset:5px;text-decoration:underline;font-size:14px;padding:6px 10px;min-height:32px}
+.actions{display:flex;flex-direction:column;align-items:center;gap:8px;width:100%}.actions.row{flex-direction:row;justify-content:center;flex-wrap:wrap}.actions .btn{max-width:100%}.status{min-height:20px;font-size:13px;line-height:1.45;color:#e5c7d9}.foot{color:#d4bbd4;font-size:12px;text-align:center;letter-spacing:.04em;padding-top:6px}.foot b{color:var(--pink)}
+/* Storybook envelope */
+.intro-art{width:min(100%,340px);height:230px;position:relative;display:grid;place-items:center;isolation:isolate}
+.halo{position:absolute;inset:2%;border-radius:50%;background:radial-gradient(circle,#fac29a31,transparent 67%);animation:breathe 4s ease-in-out infinite}.orbit{width:235px;height:180px;border:1px solid #ffdbad3b;border-radius:50%;position:absolute;transform:rotate(-20deg)}.orbit.second{width:275px;height:210px;transform:rotate(28deg);border-color:#ffd7b927}.sparkle{position:absolute;color:#ffe1ad;font-size:26px;text-shadow:0 0 13px #ffd6b9;animation:breathe 2.8s infinite}.sparkle.a{top:14%;left:13%}.sparkle.b{right:8%;top:32%;font-size:15px}.sparkle.c{bottom:9%;right:15%}.sparkle.d{left:9%;bottom:22%;font-size:16px}
+@keyframes breathe{50%{opacity:.65;scale:1.08}}@keyframes bob{50%{translate:0 -10px}}
+.envelope{width:220px;height:140px;border-radius:10px;position:relative;background:linear-gradient(135deg,#ffe7c7,#dfa6a8);box-shadow:0 22px 36px #07060e70,inset 0 0 0 1px #ffeed5;animation:bob 3.3s ease-in-out infinite;transform:rotate(-6deg)}
+.envelope:before{content:"";position:absolute;inset:0;border-radius:10px;background:linear-gradient(140deg,#f8ceba,#d691a0);clip-path:polygon(0 100%,50% 37%,100% 100%)}.envelope:after{content:"";position:absolute;inset:0;border-radius:10px;background:linear-gradient(#fff0d3,#e1abb0);clip-path:polygon(0 0,100% 0,50% 68%)}
+.seal{position:absolute;z-index:2;left:50%;top:60%;translate:-50% -50%;border-radius:50%;width:44px;height:44px;background:radial-gradient(circle at 32% 23%,#dc7992,#9c2857);border:2px solid #e8a0ad;display:grid;place-items:center;font-size:23px;color:#ffe0d5;box-shadow:0 3px 10px #73334880}
+/* Balloon challenge */
+.balloon-field{position:relative;width:100%;max-width:390px;height:248px;display:grid;place-items:center;overflow:visible}
+.balloon{position:absolute;width:135px;height:158px;border-radius:49% 49% 47% 47%;background:radial-gradient(ellipse at 28% 18%,#fff4d0 0,#ffc9d8 17%,#f18eb4 48%,#a63871 88%);box-shadow:inset -14px -12px 24px #76315e47,0 10px 55px #f48cb738;scale:.68;transition:scale .12s ease;top:13px;animation:bob 3.1s ease-in-out infinite;transform-origin:50% 100%}.balloon:before{content:"";position:absolute;width:21px;height:15px;bottom:-9px;left:calc(50% - 10.5px);background:#f294b5;clip-path:polygon(50% 0,100% 100%,0 100%)}.balloon:after{content:"";position:absolute;left:50%;top:100%;height:78px;width:25px;border-left:1.5px solid #ffcbb7;border-radius:50%;transform:rotate(-12deg);transform-origin:0 0}
+.balloon-heart{position:absolute;inset:0;display:grid;place-items:center;font-size:52px;color:#fff5e6;text-shadow:0 0 10px #ffd5d6}.balloon.released{animation:balloon-fly 1.5s cubic-bezier(.3,.7,.25,1) forwards!important;scale:1}.bubble{position:absolute;font-size:14px;border-radius:50%;color:#fce2b1;animation:breathe 2.5s ease-in-out infinite}.bubble:nth-child(2){left:13%;top:26%}.bubble:nth-child(3){right:12%;top:14%}.bubble:nth-child(4){right:19%;bottom:22%}.bubble:nth-child(5){left:20%;bottom:8%}
+@keyframes balloon-fly{to{transform:translate(45px,-430px) rotate(15deg) scale(.35);opacity:0}}
+.meter{width:min(100%,290px);height:8px;background:#ffffff1c;border-radius:20px;overflow:hidden}.meter i{height:100%;width:0%;background:linear-gradient(90deg,#f8a1ca,#ffdb9c);border-radius:20px;display:block;transition:width .14s}.meter-label{font-size:13px;color:var(--muted);margin-top:-5px}
+/* Firefly garden */
+.garden{height:212px;width:100%;max-width:430px;position:relative;overflow:hidden;border-radius:100px 100px 24px 24px;background:radial-gradient(ellipse at 50% 87%,#a3b35c35,transparent 55%),linear-gradient(#102f4400,#183c35aa);border-bottom:1px solid #e0daa42b}
+.garden:after{content:"";position:absolute;left:-10%;bottom:-30px;width:120%;height:80px;background:#0e352d;border-radius:50% 50% 0 0;box-shadow:0 -8px 32px #2f6e5438}
+.grass{position:absolute;bottom:16px;width:3px;height:52px;background:linear-gradient(#84a86f,#143d30);border-radius:100%;transform:rotate(var(--r));transform-origin:bottom;opacity:.7}
+.fly{position:absolute;z-index:2;width:66px;height:66px;border:0;background:radial-gradient(circle,#f7ffbc50,transparent 58%);border-radius:50%;display:grid;place-items:center;transition:.25s}
+.fly b{display:block;width:11px;height:15px;border-radius:50%;background:#fff7a9;box-shadow:0 0 16px 5px #ffed74,0 0 40px 12px #dbfb7852;animation:firefly 2.2s ease-in-out infinite;color:transparent;position:relative}.fly b:before,.fly b:after{content:"";position:absolute;top:-5px;width:11px;height:9px;border-radius:50%;background:#ecf7c9a8}.fly b:before{left:-8px;transform:rotate(25deg)}.fly b:after{right:-8px;transform:rotate(-25deg)}
+.fly:nth-of-type(1){left:13%;top:41%}.fly:nth-of-type(2){left:45%;top:9%}.fly:nth-of-type(3){right:7%;top:48%}.fly:nth-of-type(2) b{animation-delay:.7s}.fly:nth-of-type(3) b{animation-delay:1.2s}.fly.found{background:radial-gradient(circle,#facaad40,transparent 69%)}.fly.found b{background:#ffbbcf;box-shadow:0 0 20px 5px #ffa2c5}
+@keyframes firefly{50%{transform:translateY(-10px) rotate(15deg);opacity:.74}}
+.message-box{background:#ffffff09;border:1px solid var(--line);padding:17px 18px;border-radius:17px;width:min(100%,450px);min-height:91px;display:flex;flex-direction:column;justify-content:center;gap:5px}.message-box strong{font:400 22px Georgia,serif;color:#ffe1ae}.message-box p{font-size:15px;line-height:1.5;color:var(--muted)}
+.input{width:100%;max-width:430px;border:1px solid #ffdac63d;background:#ffffff0e;padding:13px 14px;min-height:48px;border-radius:11px;color:var(--ink);outline:none}.input::placeholder{color:#baadbf}
+/* Finger-trace activity */
+.heart-board{width:min(100%,400px);height:284px;border-radius:22px;position:relative;background:radial-gradient(ellipse at 50% 48%,#fd91bb18,transparent 68%);touch-action:none}.heart-board canvas{width:100%;height:100%;display:block;touch-action:none}.trace-note{font-size:13px;color:var(--muted);margin-top:-13px}
+.heart-done{position:absolute;inset:0;pointer-events:none;display:grid;place-items:center;color:#ffe9c1;font:italic 26px Georgia,serif;text-shadow:0 0 15px #ffc996;animation:enter .55s both}
+/* Dream-flight map + island */
+.travel-map{width:min(100%,460px);height:260px;position:relative;overflow:hidden;border-radius:30px;background:radial-gradient(ellipse at 40% 35%,#dca2ac35,transparent 58%);border:1px solid #ffe1d528;isolation:isolate}
+.cloud{position:absolute;background:#f8d6df20;border-radius:50%;filter:blur(4px);width:170px;height:37px;animation:cloud-drift 14s linear infinite}.cloud:before,.cloud:after{content:"";position:absolute;background:inherit;border-radius:50%;bottom:6px;width:76px;height:71px}.cloud:before{left:24px}.cloud:after{right:16px;height:55px}.cloud.c1{left:-30px;top:17%}.cloud.c2{right:-40px;top:70%;animation-delay:-7s}.cloud.c3{left:26%;top:49%;opacity:.5;animation-delay:-3s}@keyframes cloud-drift{50%{translate:25px 0}}
+.map-path{position:absolute;left:13%;top:35%;width:69%;height:46%;border-top:2px dashed #ffdab36b;border-right:2px dashed #ffdab36b;border-radius:55%;transform:rotate(-24deg)}
+.map-place{position:absolute;font-size:39px;line-height:1.1;display:flex;flex-direction:column;align-items:center;gap:5px;filter:drop-shadow(0 7px 14px #140b2866)}.map-place span{font-size:12px;color:#ffe8dd;background:#321f42a0;padding:5px 8px;border-radius:20px}.map-home{left:8%;bottom:13%}.map-island{right:8%;top:9%}
+.fly-ship{position:absolute;z-index:3;left:15%;bottom:33%;font-size:46px;filter:drop-shadow(0 5px 14px #15142c88)}.fly-ship.journey{animation:route 2.3s ease-in-out forwards}@keyframes route{0%{left:15%;bottom:33%}38%{left:39%;bottom:70%;rotate:8deg;scale:1.16}75%{left:67%;bottom:60%;rotate:-8deg}100%{left:76%;bottom:54%;scale:.55;opacity:.2}}
+.island-scene{height:300px;width:min(100%,450px);position:relative;isolation:isolate;display:grid;place-items:center}
+.island-floating{position:relative;width:290px;height:225px;animation:bob 4s ease-in-out infinite;filter:drop-shadow(0 20px 17px #251c4888)}
+.rock{position:absolute;bottom:0;left:25px;width:240px;height:114px;background:linear-gradient(135deg,#8b727d,#63445d 53%,#3e314d);clip-path:polygon(0 0,100% 0,90% 39%,74% 48%,64% 83%,51% 100%,39% 77%,29% 64%,13% 42%);box-shadow:inset -25px -8px 0 #4f3d59}
+.rock:after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(112deg,transparent 0 35px,#f1ac9921 37px 39px,transparent 40px 76px)}
+.grass-island{position:absolute;left:3px;bottom:87px;width:284px;height:81px;border-radius:50%;background:radial-gradient(ellipse at 50% 10%,#c7d494 0,#8ba66e 44%,#567951 73%);box-shadow:0 9px 0 #476a53,0 17px 15px #382c4933;transform:rotate(-3deg);overflow:hidden}.path{position:absolute;left:45%;bottom:-8px;width:55px;height:84px;border-radius:50% 40% 20% 50%;background:#e3bf9a;transform:rotate(-32deg);border:3px dashed #cfa58a}
+.cottage{position:absolute;z-index:3;left:98px;bottom:132px;width:105px;height:78px;background:linear-gradient(110deg,#ffddab,#eeb59b 75%);border-radius:3px 3px 7px 7px;box-shadow:8px 5px 0 #805b6e40}.roof{position:absolute;left:-11px;top:-37px;width:127px;height:46px;clip-path:polygon(50% 0,100% 83%,96% 100%,50% 20%,4% 100%,0 83%);background:linear-gradient(#ac5974,#703c67);filter:drop-shadow(0 4px 1px #523647)}.roof-fill{position:absolute;left:1px;top:-26px;width:103px;height:30px;background:#e4b091;clip-path:polygon(50% 0,100% 100%,0 100%)}
+.door{position:absolute;bottom:0;left:37px;width:30px;height:47px;background:linear-gradient(90deg,#a45768,#753d61);border-radius:14px 14px 0 0;border:2px solid #be7a87}.door:after{content:"";width:5px;height:5px;border-radius:50%;background:#ffe29a;position:absolute;right:4px;top:24px}.window{position:absolute;top:23px;width:22px;height:25px;border-radius:12px 12px 3px 3px;border:3px solid #b67772;background:linear-gradient(135deg,#fff3c0,#ffbd87);box-shadow:0 0 14px #ffcb8e9c}.window.l{left:10px}.window.r{right:9px}.window:after{content:"";position:absolute;left:7px;top:0;width:2px;height:100%;background:#c68c75}
+.tree{position:absolute;z-index:2;width:12px;height:58px;background:#9d6b68;bottom:119px;border-radius:5px}.tree:before{content:"";position:absolute;left:-22px;top:-27px;width:57px;height:53px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffccda,#ce80a6 65%,#9f5889);box-shadow:10px 6px 0 #c86d9c66}.tree.t1{left:40px;transform:rotate(-7deg)}.tree.t2{right:24px;transform:scale(.71);bottom:130px}.flowers{position:absolute;font-size:18px;color:#f8c9d1;bottom:110px;left:13px;letter-spacing:8px;z-index:4;text-shadow:0 2px 3px #486343}.island-glow{position:absolute;inset:4%;border-radius:50%;background:radial-gradient(circle,#ffcea427,transparent 65%);filter:blur(10px)}
+/* Photo room: a wall of warm polaroid memories */
+.room{width:100%;background:linear-gradient(150deg,#f8ddc1,#ecc4bd);padding:22px 18px 18px;border-radius:30px 30px 8px 8px;position:relative;box-shadow:0 22px 70px #1a101c77,inset 0 -12px 0 #a76d7750;color:#684258;overflow:hidden;border:2px solid #f6dbca}
+.room:before{content:"";position:absolute;inset:12px;border:1px solid #8d58602f;border-radius:22px 22px 2px 2px;pointer-events:none}.room-top{height:17px;position:relative;margin-bottom:10px;display:flex;justify-content:space-around;align-items:flex-start}.room-top:before{content:"";position:absolute;left:0;right:0;top:-5px;border-bottom:1px solid #b5817b;border-radius:0 0 55% 55%;height:16px}.bulb{width:7px;height:11px;background:#ffefb4;display:block;border-radius:50%;box-shadow:0 0 10px 3px #fff3bb;z-index:1}
+.photo-wall{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:17px 12px;position:relative;padding:7px 6px 15px}
+.polaroid{padding:7px 7px 9px;border:0;background:#fffaf1;box-shadow:0 6px 12px #80536040;border-radius:2px;color:#654457;min-width:0;transform:rotate(var(--tilt));transition:transform .2s;text-align:center}.polaroid:hover{transform:rotate(0deg) scale(1.035);z-index:2}.polaroid:active{transform:rotate(0deg) scale(.97)}.photo{width:100%;aspect-ratio:4/3;position:relative;overflow:hidden;border-radius:1px;background:linear-gradient(145deg,#eebad0,#ffd9b1);background-size:cover;background-position:center}.photo img{width:100%;height:100%;object-fit:cover;display:block}.sample-image{background-image:var(--sample-art);background-size:200% 200%;background-repeat:no-repeat}.sample-fallback{display:grid;place-items:center;font-size:49px}.polaroid small{font:italic 13px Georgia,serif;display:block;margin-top:8px;overflow-wrap:anywhere}.room-note{font:italic 14px Georgia,serif;position:relative;color:#875366}
+.photo-modal{border:0;border-radius:20px;padding:15px;background:#fff5e9;color:#59374e;width:min(92vw,680px);max-height:90svh;overflow:auto;box-shadow:0 20px 70px #0009}.photo-modal::backdrop,.editor::backdrop{background:#0b0a17c9;backdrop-filter:blur(7px)}.modal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}.modal-head .icon-btn{background:#5d344c10;border-color:#5b334d33;color:inherit}.photo-modal .photo{max-height:60vh;aspect-ratio:4/3}.photo-modal .actions{flex-direction:row;justify-content:space-between;margin-top:10px}.photo-modal .small-btn{color:#744961}
+/* Voice note and letter */
+.voice-card{width:min(100%,450px);padding:21px 18px;border:1px solid #fbd9d243;background:#fbd9d20d;border-radius:25px;position:relative;box-shadow:0 12px 60px #1b102b40}
+.voice-orb{margin:0 auto 12px;width:96px;height:96px;border-radius:50%;background:radial-gradient(circle at 25% 20%,#ffe4c4,#ffa7c7 52%,#965780);display:grid;place-items:center;color:#693b5b;font-size:40px;box-shadow:0 0 35px #f7afc455}.wave{height:54px;display:flex;gap:4px;align-items:center;justify-content:center;overflow:hidden;margin:10px 0 7px}.wave i{height:var(--h);width:4px;border-radius:6px;background:#ffdbb0;opacity:.58}.wave.playing i{animation:wave .64s ease-in-out infinite alternate;animation-delay:var(--d)}@keyframes wave{to{scale:1 .4;opacity:1}}
+.voice-list{display:flex;flex-direction:column;gap:6px;margin-top:10px}.voice-select{display:flex;gap:9px;align-items:center;text-align:left;border:1px solid #fedaca36;background:#ffffff09;border-radius:10px;padding:10px 12px;font-size:14px;color:var(--ink)}.voice-select.selected{border-color:#ffd6aa;background:#ffd6aa19}.voice-select span{color:var(--gold)}.audio{width:100%;margin-top:12px;color-scheme:dark}.transcript{font-size:14px;color:#d9c6dc;line-height:1.6;margin-top:11px}
+.paper{width:100%;max-width:510px;padding:26px 23px;border-radius:3px 22px 3px 22px;background:linear-gradient(135deg,#ffe9cd,#f1c2c4);color:#71455c;box-shadow:0 16px 45px #09071555;position:relative;text-align:left;transform:rotate(-.75deg);border:1px solid #ffe7c7}.paper:before{content:"";position:absolute;inset:10px;border:1px solid #9d655936;pointer-events:none;border-radius:2px 14px 2px 14px}.paper p{font:400 19px/1.64 Georgia,serif;position:relative}.paper .sign{color:#91445e;margin-top:16px;font-style:italic;font-size:17px}
+.year{font:400 clamp(94px,24vw,155px)/.95 Georgia,serif;letter-spacing:-.09em;background:linear-gradient(#fff5cc,#f3b7b0 65%,#d68bae);background-clip:text;-webkit-background-clip:text;color:transparent;filter:drop-shadow(0 0 34px #f6b4cb50)}.final-heart{font-size:48px;color:#ffc1ce;text-shadow:0 0 28px #ffc0dc;animation:breathe 2s infinite}
+.curtain{position:fixed;inset:0;z-index:15;pointer-events:none;background:radial-gradient(circle,#fad9b8,#c393c7 55%,#6c508a);opacity:0}.curtain.flash{animation:curtain 1s ease-in-out both}@keyframes curtain{0%,100%{opacity:0}45%{opacity:1}}
+@media(min-width:720px){.shell{padding:23px 28px}.scene-host{padding:20px 0}.photo-wall{grid-template-columns:repeat(3,minmax(0,1fr))}.room{max-width:660px}.intro-art{height:250px}}
+@media(max-height:720px) and (max-width:600px){.scene{gap:10px}.intro-art{height:190px}.balloon-field{height:208px}.garden{height:175px}.heart-board{height:240px}.travel-map{height:220px}.island-scene{height:252px}.lead{font-size:15px}.scene-host{padding:10px 0}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+<script type="application/json" id="demo-photos">[]</script>
+</head>
+<body data-scene="0">
+<div class="atmosphere"></div><canvas id="sky" aria-hidden="true"></canvas><div class="vignette"></div><canvas id="fx" aria-hidden="true"></canvas><div class="curtain" id="curtain"></div>
+<audio id="background-song" loop preload="none"></audio>
+<main class="shell">
+<header class="top"><div class="brand"><b>✧</b> a little world for us</div><div class="tools"><button id="music-toggle" class="icon-btn" aria-label="Play background song" title="Play background song" hidden>♫</button><button id="restart" class="icon-btn" aria-label="Restart adventure" title="Restart adventure">↻</button></div></header>
+<div id="preview-pill" hidden style="margin-top:10px;font-size:12px;border-radius:20px;padding:7px 12px;background:#ffdaaf18;border:1px solid #ffdbb73b;color:#ffdcad">One-time private preview • ends after the final scene</div>
+<div class="journey-track" id="track" aria-label="Adventure progress"></div>
+<div class="scene-host">
+<section class="scene active" data-scene="0">
+  <p class="kicker">A tiny adventure, made with love</p>
+  <div class="intro-art" aria-hidden="true"><div class="halo"></div><div class="orbit"></div><div class="orbit second"></div><span class="sparkle a">✦</span><span class="sparkle b">✧</span><span class="sparkle c">✦</span><span class="sparkle d">✧</span><div class="envelope"><div class="seal">♥</div></div></div>
+  <h1>For <span class="accent" id="recipient"></span>.</h1><p class="lead" id="opening"></p>
+  <button class="btn" data-go="1">Open my surprise</button>
+</section>
+<section class="scene" data-scene="1">
+  <p class="kicker">A little breath of magic</p><h2>Blow a <span class="accent">kiss.</span></h2>
+  <p class="lead">Blow gently towards your phone's microphone to fill the love balloon and send it into the sky.</p>
+  <div class="balloon-field" aria-hidden="true"><div class="balloon" id="balloon"><div class="balloon-heart">♥</div></div><span class="bubble">✦</span><span class="bubble">✧</span><span class="bubble">✦</span><span class="bubble">✧</span></div>
+  <div class="meter" role="progressbar" aria-label="Balloon inflation" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="blow-meter"><i id="blow-fill"></i></div><p class="meter-label" id="blow-pct">0% filled</p>
+  <p class="status" id="mic-status" aria-live="polite">Tap to enable the microphone. Nothing is recorded or uploaded.</p>
+  <div class="actions"><button class="btn" id="enable-mic">Enable microphone</button><button class="small-btn" id="tap-balloon">Tap to fill instead</button><button class="small-btn" id="skip-balloon">Release balloon now</button></div>
+</section>
+<section class="scene" data-scene="2">
+  <p class="kicker">The secret firefly garden</p><h2>Catch the <span class="accent">jugnu.</span></h2>
+  <p class="lead">Three glowing little fireflies have wishes for you. Touch each one to find out what it holds.</p>
+  <div class="garden" id="garden"><button class="fly" data-wish="0" aria-label="Catch first firefly" aria-pressed="false"><b></b></button><button class="fly" data-wish="1" aria-label="Catch second firefly" aria-pressed="false"><b></b></button><button class="fly" data-wish="2" aria-label="Catch third firefly" aria-pressed="false"><b></b></button></div>
+  <div class="message-box" aria-live="polite"><strong id="wish-heading">Wishes in the dark</strong><p id="wish-message">Your little stars are waiting to be found.</p></div>
+  <input class="input" id="own-wish" placeholder="Make a wish of your own (optional)" maxlength="150" aria-label="Your own wish">
+  <button class="btn" id="release-wishes" disabled>Catch all 3 fireflies · 0/3</button>
+</section>
+<section class="scene" data-scene="3">
+  <p class="kicker">A promise written by you</p><h2>Draw our <span class="accent">heart.</span></h2>
+  <p class="lead">Start at the glowing dot and follow the dotted heart with your finger.</p>
+  <div class="heart-board" id="heart-board"><canvas id="heart-canvas" aria-label="Trace a dotted heart from the top glowing dot"></canvas><div class="heart-done" id="heart-done" hidden>It's always you.</div></div>
+  <div class="meter" role="progressbar" aria-label="Heart drawing progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="trace-meter"><i id="trace-fill"></i></div><p class="trace-note" id="trace-pct">0% drawn</p>
+  <div class="actions"><button class="btn" id="heart-next" data-go="4" disabled>Let's take a trip</button><button id="reset-heart" class="small-btn">Try again</button><button id="auto-heart" class="small-btn">Complete heart automatically</button></div>
+</section>
+<section class="scene" data-scene="4">
+  <p class="kicker">A trip somewhere magical</p><h2>Just you, me &amp;<br><span class="accent">the sky.</span></h2><p class="lead">I've hidden something on a little island in the clouds. Climb aboard!</p>
+  <div class="travel-map" aria-label="A journey from home to our memory island"><div class="cloud c1"></div><div class="cloud c2"></div><div class="cloud c3"></div><div class="map-path"></div><div class="map-place map-home">🏡<span>Our home</span></div><div class="map-place map-island">🏝️<span>Memory island</span></div><div class="fly-ship" id="ship">🎈</div></div>
+  <button class="btn" id="travel">Fly to our island</button><p class="status" id="travel-status">A little escape from the outside world.</p>
+</section>
+<section class="scene" data-scene="5">
+  <p class="kicker">Welcome to our floating island</p><h2>A place that is<br><span class="accent">just ours.</span></h2>
+  <div class="island-scene" aria-hidden="true"><div class="island-glow"></div><div class="cloud c1"></div><div class="cloud c2"></div><div class="island-floating"><div class="rock"></div><div class="grass-island"><div class="path"></div></div><div class="tree t1"></div><div class="tree t2"></div><div class="cottage"><div class="roof-fill"></div><div class="roof"></div><div class="door"></div><div class="window l"></div><div class="window r"></div></div><div class="flowers">✿ · ✿ · · ✿</div></div></div>
+  <p class="lead">See that tiny cottage? Inside is a room full of moments worth keeping.</p><button class="btn" id="enter-room">Open the cottage door</button>
+</section>
+<section class="scene" data-scene="6">
+  <p class="kicker">The memory room</p><h2>Our little <span class="accent">moments.</span></h2><p class="lead" id="gallery-intro">Every picture has a story. Tap a photo to see it up close.</p>
+  <div class="room"><div class="room-top" aria-hidden="true"><i class="bulb"></i><i class="bulb"></i><i class="bulb"></i><i class="bulb"></i><i class="bulb"></i><i class="bulb"></i><i class="bulb"></i></div><div class="photo-wall" id="photo-wall"></div><p class="room-note">The best things in life are the little things.</p></div>
+  <button class="btn" data-go="7">There's a message for you</button>
+</section>
+<section class="scene" data-scene="7">
+  <p class="kicker">From my heart to your ears</p><h2>Close your eyes.<br><span class="accent">Listen.</span></h2>
+  <p class="lead">Some things are best said out loud.</p>
+  <div class="voice-card"><div class="voice-orb" aria-hidden="true">❥</div><div class="wave" id="wave" aria-hidden="true"></div><p id="voice-label">A voice note from your person</p><div id="voice-list" class="voice-list" hidden></div><audio id="voice-player" class="audio" controls preload="metadata" hidden></audio><button id="demo-voice" class="btn" style="margin-top:12px">Play sample voice note</button><p class="transcript" id="voice-transcript"></p><p class="status" id="voice-status" aria-live="polite"></p></div>
+  <button class="btn" data-go="8">One last little thing</button>
+</section>
+<section class="scene" data-scene="8">
+  <p class="kicker">A letter from the heart</p><h2>Something I wanted<br>to <span class="accent">tell you.</span></h2>
+  <article class="paper"><p>Dear <span id="letter-to"></span>,</p><p id="letter-text" style="margin:12px 0 0"></p><p class="sign" id="letter-from"></p></article><button class="btn" data-go="9">Our new beginning</button>
+</section>
+<section class="scene" data-scene="9">
+  <p class="kicker">A beautiful new beginning</p><div class="final-heart" aria-hidden="true">♥</div><h2>Happy New Year!</h2><div class="year" id="year"></div><p class="lead" id="closing"></p><p class="lead" id="final-wish" style="color:var(--gold)" hidden></p><p class="accent" style="font:italic 24px Georgia,serif" id="final-name"></p><div class="actions"><button class="btn" id="celebrate">Celebrate again ✨</button><button class="small-btn" id="replay">Replay our adventure</button><div id="preview-finish" hidden class="message-box"><strong>Preview complete</strong><p id="preview-status">Finalizing your one-time preview…</p><button class="btn" id="back-to-order" hidden>Return to order &amp; pay</button><button class="small-btn" id="retry-preview" hidden>Retry finalizing preview</button></div></div>
+</section>
+</div>
+<footer class="foot">Made with <b>♥</b> for someone special</footer>
+</main>
+<dialog id="lightbox" class="photo-modal"><div class="modal-head"><strong id="photo-count">Memory</strong><button id="close-photo" class="icon-btn" aria-label="Close photograph">×</button></div><div class="photo" id="large-photo"></div><p id="large-caption" style="margin-top:10px;text-align:center;font-family:Georgia,serif;font-style:italic"></p><div class="actions"><button class="small-btn" id="prev-photo">Previous</button><button class="small-btn" id="next-photo">Next</button></div></dialog>
+
+<script>
+(()=>{
+'use strict';
+const $=id=>document.getElementById(id), scenes=[...document.querySelectorAll('.scene')], reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let config=JSON.parse($('gift-config').textContent);
+config.voices=config.voices?.length?config.voices:(config.voice?[{src:config.voice,caption:'A voice note'}]:[]);
+const samplePhotos=JSON.parse($('demo-photos').textContent);
+let current=0,changing=false,epoch=0,seen=new Set(),traceIndex=0,tracing=false,traceDone=false,balloonProgress=0,balloonDone=false,micStream=null,micContext=null,micFrame=0,micGeneration=0,micBusy=false,activePhoto=0,speaking=false,voiceURL='',recordStream=null,recorder=null,recordGeneration=0,recordChunks=[],draftPhotos=[],draftVoices=[],previewVoice=0,uploadPending=0;
+const track=$('track');for(let i=0;i<scenes.length;i++)track.append(document.createElement('span'));
+function applyConfig(){for(const [id,value] of Object.entries({'recipient':config.recipient,'opening':config.opening,'letter-to':config.recipient,'letter-text':config.letter,'letter-from':'With love, '+config.sender,'year':config.year,'closing':config.closing,'final-name':'To '+config.recipient+', always.','voice-transcript':config.voiceText}))$(id).textContent=value;renderPhotos();renderVoice()}
+async function go(n,flash=false){if(changing||n===current||n<0||n>=scenes.length)return;changing=true;const token=++epoch;const prev=current;stopMic();stopVoice();scenes[prev].classList.add('exiting');if(flash){$('curtain').classList.remove('flash');void $('curtain').offsetWidth;$('curtain').classList.add('flash')}await new Promise(r=>setTimeout(r,reduce?5:flash?470:310));if(token!==epoch)return;scenes[prev].classList.remove('active','exiting');scenes[prev].inert=true;current=n;document.body.dataset.scene=n;scenes[n].classList.add('active');scenes[n].inert=false;[...track.children].forEach((s,i)=>s.classList.toggle('done',i<=n));window.scrollTo(0,0);changing=false;syncMusic(n);if(n===3)requestAnimationFrame(drawHeart);if(n===9){celebrate();const w=$('own-wish').value.trim();$('final-wish').textContent=w?'May your wish come true: “'+w+'”':'';$('final-wish').hidden=!w;if(config.hosted?.mode==='preview')finishPreview()}}
+function setCurrent(n){epoch++;changing=false;scenes.forEach((s,i)=>{s.classList.toggle('active',i===n);s.classList.remove('exiting');s.inert=i!==n});current=n;document.body.dataset.scene=n;[...track.children].forEach((s,i)=>s.classList.toggle('done',i<=n));window.scrollTo(0,0)}
+document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>go(+b.dataset.go)));
+function reset(){if(previewFinished)return;stopMic();stopVoice();balloonDone=false;balloonProgress=0;setBalloon(0);$('balloon').classList.remove('released');$('enable-mic').disabled=false;$('enable-mic').textContent='Enable microphone';$('tap-balloon').disabled=false;$('skip-balloon').disabled=false;$('mic-status').textContent='Tap to enable the microphone. Nothing is recorded or uploaded.';seen.clear();document.querySelectorAll('.fly').forEach(b=>{b.classList.remove('found');b.setAttribute('aria-pressed','false')});$('wish-heading').textContent='Wishes in the dark';$('wish-message').textContent='Your little stars are waiting to be found.';$('own-wish').value='';$('release-wishes').disabled=true;$('release-wishes').textContent='Catch all 3 fireflies · 0/3';resetHeart();$('ship').classList.remove('journey');$('travel').disabled=false;$('travel').textContent='Fly to our island';$('travel-status').textContent='A little escape from the outside world.';if($('lightbox').open)$('lightbox').close();setCurrent(0);syncMusic(0)}
+$('restart').onclick=reset;$('replay').onclick=reset;
+// Balloon: microphone amplitude detection with a manual alternative. No audio is retained.
+function setBalloon(v){balloonProgress=Math.max(0,Math.min(100,v));$('blow-fill').style.width=balloonProgress+'%';$('blow-pct').textContent=Math.round(balloonProgress)+'% filled';$('blow-meter').setAttribute('aria-valuenow',Math.round(balloonProgress));$('balloon').style.scale=.68+balloonProgress*.0047;if(balloonProgress>=100&&!balloonDone)releaseBalloon()}
+function stopMic(){micGeneration++;micBusy=false;cancelAnimationFrame(micFrame);micFrame=0;if(micStream)micStream.getTracks().forEach(t=>t.stop());micStream=null;if(micContext){micContext.close().catch(()=>{});micContext=null}}
+async function enableMic(){if(balloonDone||micBusy)return;if(micStream){stopMic();$('enable-mic').textContent='Enable microphone';$('mic-status').textContent='Microphone stopped. You can tap to fill instead.';return}
+ if(!navigator.mediaDevices?.getUserMedia||!(window.AudioContext||window.webkitAudioContext)){$('mic-status').textContent='Microphone unavailable here. Use the tap option, or open on HTTPS / localhost.';return}
+ const token=++micGeneration;micBusy=true;$('enable-mic').disabled=true;$('mic-status').textContent='Waiting for microphone permission…';
+ try{const stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});if(token!==micGeneration||current!==1||balloonDone){stream.getTracks().forEach(t=>t.stop());return}micStream=stream;const AC=window.AudioContext||window.webkitAudioContext;micContext=new AC();await micContext.resume();if(token!==micGeneration||!micStream)return;const src=micContext.createMediaStreamSource(stream),an=micContext.createAnalyser();an.fftSize=1024;src.connect(an);const arr=new Float32Array(an.fftSize);let floor=.009,calibration=0,last=performance.now(),start=last;
+ $('enable-mic').textContent='Stop microphone';$('enable-mic').disabled=false;micBusy=false;$('mic-status').textContent='Listening… stay quiet for a moment, then blow gently.';
+ function listen(t){if(token!==micGeneration||current!==1||balloonDone)return;an.getFloatTimeDomainData(arr);let sum=0;for(let x of arr)sum+=x*x;const rms=Math.sqrt(sum/arr.length),dt=Math.min(100,t-last);last=t;if(calibration<450){floor=Math.max(.006,Math.min(.045,floor*.90+rms*.10));calibration+=dt}else{const threshold=Math.max(.025,floor*2.25);if(rms>threshold){setBalloon(balloonProgress+dt*.065);$('mic-status').textContent='Keep blowing gently…'}else $('mic-status').textContent='Blow gently towards the microphone.'}if(t-start>24000&&!balloonDone){stopMic();$('enable-mic').textContent='Try microphone again';$('mic-status').textContent='Listening timed out. You can also tap to fill.';return}if(!balloonDone)micFrame=requestAnimationFrame(listen)}
+ micFrame=requestAnimationFrame(listen);
+ }catch(e){if(token!==micGeneration)return;stopMic();$('enable-mic').disabled=false;$('enable-mic').textContent='Try microphone again';$('mic-status').textContent='Microphone permission or access failed. Use the tap option below.'}}
+$('enable-mic').onclick=enableMic;$('tap-balloon').onclick=()=>{if(!balloonDone){setBalloon(balloonProgress+20);if(!balloonDone)$('mic-status').textContent='Tap again to fill your balloon.'}};$('skip-balloon').onclick=()=>setBalloon(100);
+function releaseBalloon(){if(balloonDone)return;balloonDone=true;stopMic();$('balloon').classList.add('released');$('enable-mic').disabled=true;$('tap-balloon').disabled=true;$('skip-balloon').disabled=true;$('mic-status').textContent='Your love is floating up into the sky!';const token=epoch;setTimeout(()=>{if(current===1&&token===epoch)go(2,true)},reduce?80:1550)}
+// Fireflies.
+for(let i=0;i<26;i++){let g=document.createElement('i');g.className='grass';g.style.left=(i*3.8)+'%';g.style.height=(20+Math.random()*45)+'px';g.style.setProperty('--r',(Math.random()*40-20)+'deg');$('garden').append(g)}
+document.querySelectorAll('.fly').forEach(b=>b.onclick=()=>{const i=+b.dataset.wish;seen.add(i);b.classList.add('found');b.setAttribute('aria-pressed','true');$('wish-heading').textContent=config.wishes[i][0];$('wish-message').textContent=config.wishes[i][1];const r=b.getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height/2,25,['#fff6a2','#d9ffb0','#ffc6ca']);$('release-wishes').disabled=seen.size!==3;$('release-wishes').textContent=seen.size===3?'Release our wishes':'Catch all 3 fireflies · '+seen.size+'/3'});
+$('release-wishes').onclick=()=>{if(seen.size!==3)return;burst(innerWidth/2,innerHeight*.45,70,['#fff6a2','#d9ffb0','#ffc6ca']);go(3,true)};
+// Canvas heart trace. Ordered points, touch/pointer support, interpolation between moves.
+let heartCanvas=$('heart-canvas'),heartCtx=heartCanvas.getContext('2d'),points=[],cw=0,ch=0,lastPoint=null,autoFrame=0;
+function makeHeart(){const rect=heartCanvas.getBoundingClientRect();if(!rect.width||!rect.height)return false;cw=rect.width;ch=rect.height;const d=Math.min(devicePixelRatio||1,2);heartCanvas.width=Math.round(cw*d);heartCanvas.height=Math.round(ch*d);heartCtx.setTransform(d,0,0,d,0,0);points=[];const scale=Math.min(cw/39,ch/38);for(let i=0;i<=160;i++){const t=i/160*2*Math.PI;let x=16*Math.sin(t)**3,y=13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t);points.push({x:cw/2+x*scale,y:ch/2-y*scale-5})}return true}
+function drawHeart(){const rect=heartCanvas.getBoundingClientRect();if(!rect.width||!rect.height)return;if(!points.length||cw!==rect.width||ch!==rect.height){if(!makeHeart())return;}const ctx=heartCtx;ctx.clearRect(0,0,cw,ch);ctx.lineJoin='round';ctx.lineCap='round';ctx.beginPath();points.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.strokeStyle='#ffbdd47b';ctx.lineWidth=2.6;ctx.setLineDash([5,8]);ctx.stroke();ctx.setLineDash([]);if(traceIndex>0){ctx.beginPath();points.slice(0,traceIndex+1).forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.shadowColor='#ff95ce';ctx.shadowBlur=17;ctx.strokeStyle='#ffd4e3';ctx.lineWidth=5;ctx.stroke();ctx.shadowBlur=0}const p=points[Math.min(traceIndex,points.length-1)];if(!traceDone){ctx.shadowColor='#ffdfae';ctx.shadowBlur=20;ctx.fillStyle='#ffdfae';ctx.beginPath();ctx.arc(p.x,p.y,7,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0}}
+function updateTrace(i){traceIndex=Math.min(160,i);let pct=Math.round(traceIndex/160*100);$('trace-fill').style.width=pct+'%';$('trace-pct').textContent=pct+'% drawn';$('trace-meter').setAttribute('aria-valuenow',pct);if(traceIndex>=160&&!traceDone){traceDone=true;tracing=false;$('heart-done').hidden=false;$('heart-next').disabled=false;$('auto-heart').disabled=true;const r=$('heart-board').getBoundingClientRect();burst(r.x+r.width/2,r.y+r.height/2,85,['#ff9fc3','#ffd7dd','#ffe4ad'])}drawHeart()}
+function resetHeart(){cancelAnimationFrame(autoFrame);traceIndex=0;traceDone=false;tracing=false;lastPoint=null;$('heart-done').hidden=true;$('heart-next').disabled=true;$('auto-heart').disabled=false;updateTrace(0)}
+function coord(e){const r=heartCanvas.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}}
+function traceAt(p){if(!points.length||traceDone)return;const tol=Math.max(19,Math.min(25,cw*.065));let best=traceIndex;for(let i=traceIndex+1;i<=Math.min(160,traceIndex+8);i++){if(Math.hypot(p.x-points[i].x,p.y-points[i].y)<tol)best=i}if(best>traceIndex)updateTrace(best)}
+heartCanvas.addEventListener('pointerdown',e=>{if(traceDone||!points.length)return;const p=coord(e),next=points[traceIndex];if(Math.hypot(p.x-next.x,p.y-next.y)>35)return;tracing=true;lastPoint=p;heartCanvas.setPointerCapture(e.pointerId);traceAt(p)});
+heartCanvas.addEventListener('pointermove',e=>{if(!tracing||traceDone)return;const p=coord(e),prev=lastPoint||p,len=Math.hypot(p.x-prev.x,p.y-prev.y),steps=Math.max(1,Math.ceil(len/7));for(let i=1;i<=steps;i++)traceAt({x:prev.x+(p.x-prev.x)*i/steps,y:prev.y+(p.y-prev.y)*i/steps});lastPoint=p});
+for(const ev of ['pointerup','pointercancel','lostpointercapture'])heartCanvas.addEventListener(ev,()=>{tracing=false;lastPoint=null});
+$('reset-heart').onclick=resetHeart;$('auto-heart').onclick=()=>{if(traceDone)return;$('auto-heart').disabled=true;const fn=()=>{if(current!==3)return;updateTrace(traceIndex+4);if(!traceDone)autoFrame=requestAnimationFrame(fn)};fn()};
+window.addEventListener('resize',()=>{if(current===3)drawHeart()});
+// Flight + island entrance.
+$('travel').onclick=()=>{if($('travel').disabled)return;$('travel').disabled=true;$('travel').textContent='Flying through the clouds…';$('travel-status').textContent='Next stop: our little memory island.';$('ship').classList.add('journey');const token=epoch;setTimeout(()=>{if(current===4&&token===epoch)go(5,true)},reduce?60:2320)};
+$('enter-room').onclick=()=>go(6,true);
+// Photos, all on a single wall, with full-size viewer.
+function photoItems(){return config.photos.length?config.photos:samplePhotos}
+function populatePhoto(el,item){el.replaceChildren();el.className='photo';el.style.backgroundPosition='center';el.style.backgroundImage='';if(item.src){const img=new Image();img.src=item.src;img.alt=item.caption||'A special memory';el.append(img)}else{el.classList.add('sample-fallback');el.textContent='♥'}}
+function renderPhotos(){const list=photoItems(),wall=$('photo-wall');wall.replaceChildren();wall.style.gridTemplateColumns=photoItems().length===1?'minmax(0,230px)':photoItems().length>6&&innerWidth>720?'repeat(3,minmax(0,1fr))':'repeat(2,minmax(0,1fr))';wall.style.justifyContent='center';$('gallery-intro').textContent=config.photos.length?'Every picture has a story. Tap a photo to see it up close.':'No photographs were added to this room. Your adventure continues below.';if(!list.length){const empty=document.createElement('p');empty.textContent='♥';empty.style.cssText='grid-column:1/-1;font-size:55px;padding:24px';wall.append(empty)}list.forEach((item,i)=>{const b=document.createElement('button');b.className='polaroid';b.style.setProperty('--tilt',i%2?'2deg':'-2deg');b.setAttribute('aria-label','Open memory '+(i+1)+': '+(item.caption||''));const p=document.createElement('div');populatePhoto(p,item);const c=document.createElement('small');c.textContent=item.caption||'A memory to keep';b.append(p,c);b.onclick=()=>{activePhoto=i;showPhoto();$('lightbox').showModal()};wall.append(b)})}
+function showPhoto(){const items=photoItems();activePhoto=(activePhoto+items.length)%items.length;let item=items[activePhoto];populatePhoto($('large-photo'),item);$('photo-count').textContent=(activePhoto+1)+' / '+items.length;$('large-caption').textContent=item.caption||'A memory to keep'}
+$('close-photo').onclick=()=>$('lightbox').close();$('prev-photo').onclick=()=>{activePhoto--;showPhoto()};$('next-photo').onclick=()=>{activePhoto++;showPhoto()};$('lightbox').addEventListener('keydown',e=>{if(e.key==='ArrowLeft'){activePhoto--;showPhoto()}if(e.key==='ArrowRight'){activePhoto++;showPhoto()}});
+// Voice note, either embedded audio or device-generated sample speech.
+for(let i=0;i<34;i++){const b=document.createElement('i');b.style.setProperty('--h',(9+Math.abs(Math.sin(i*1.85))*39)+'px');b.style.setProperty('--d',(-i*.07)+'s');$('wave').append(b)}
+function stopVoice(){if('speechSynthesis'in window)speechSynthesis.cancel();speaking=false;$('voice-player').pause();$('wave').classList.remove('playing');$('demo-voice').textContent='Listen to message'}
+function renderVoice(){stopVoice();const p=$('voice-player'),list=$('voice-list');list.replaceChildren();if(config.voices.length){p.hidden=false;list.hidden=false;$('demo-voice').hidden=true;$('voice-label').textContent='Personal voice notes';$('voice-status').textContent='';const select=(i,play=false)=>{p.src=config.voices[i].src;[...list.children].forEach((b,n)=>b.classList.toggle('selected',n===i));if(play)p.play().catch(()=>{$('voice-status').textContent='Tap the audio player to play this note.'})};config.voices.forEach((v,i)=>{const b=document.createElement('button');b.className='voice-select';const icon=document.createElement('span');icon.textContent='▶';const label=document.createElement('span');label.textContent=v.caption||'Voice note '+(i+1);b.append(icon,label);b.onclick=()=>select(i,true);list.append(b)});select(0)}else{list.hidden=true;p.removeAttribute('src');p.load();p.hidden=true;$('demo-voice').hidden=false;$('voice-label').textContent=config.voiceText?'A written voice message':'No voice note was added';$('demo-voice').hidden=!config.voiceText;$('demo-voice').textContent='Listen to message';$('voice-status').textContent=config.voiceText?'Played using your device’s text-to-speech.':''}}
+$('voice-player').addEventListener('play',()=>$('wave').classList.add('playing'));for(const e of ['pause','ended','error'])$('voice-player').addEventListener(e,()=>$('wave').classList.remove('playing'));
+$('demo-voice').onclick=()=>{if(speaking){stopVoice();return}if(!('speechSynthesis'in window)){$('voice-status').textContent='Speech playback is not supported on this device. Read the message below instead.';return}const utter=new SpeechSynthesisUtterance(config.voiceText);utter.lang='en-IN';utter.rate=.91;utter.pitch=1.03;utter.onend=()=>{speaking=false;$('wave').classList.remove('playing');$('demo-voice').textContent='Listen to message'};utter.onerror=()=>{utter.onend();$('voice-status').textContent='Sample speech could not play. The written message is available.'};speaking=true;$('wave').classList.add('playing');$('demo-voice').textContent='Stop voice note';speechSynthesis.speak(utter)};
+// Sky & fireworks.
+
+// User-uploaded background song. Start only after an explicit tap, never fetch third-party music.
+const song=$('background-song'),musicButton=$('music-toggle');
+let musicWanted=false,previewFinished=false,finishing=false;
+function refreshMusic(){musicButton.textContent=song.paused?'♫':'||';musicButton.setAttribute('aria-label',song.paused?'Play background song':'Pause background song');musicButton.title=song.paused?'Play background song':'Pause background song'}
+if(config.song){song.src=config.song;song.volume=.32;musicButton.hidden=false;musicButton.onclick=()=>{musicWanted=song.paused;if(current===7&&musicWanted){musicWanted=true;musicButton.title='Background song will resume after the voice note';return}syncMusic(current)};song.addEventListener('play',refreshMusic);song.addEventListener('pause',refreshMusic);song.addEventListener('error',refreshMusic)}
+function syncMusic(scene){if(!config.song)return;if(scene===7||!musicWanted||previewFinished){song.pause();refreshMusic();return}song.play().then(refreshMusic).catch(refreshMusic)}
+document.querySelector('[data-go="1"]').addEventListener('click',()=>{if(config.song&&!previewFinished){musicWanted=true;syncMusic(1)}} ,{capture:true});
+if(config.hosted?.mode==='preview')$('preview-pill').hidden=false;
+async function finishPreview(){
+ if(previewFinished||finishing||config.hosted?.mode!=='preview')return;finishing=true;
+ $('preview-finish').hidden=false;$('replay').hidden=true;$('restart').disabled=true;$('retry-preview').hidden=true;
+ try{const response=await fetch(config.hosted.complete,{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});if(!response.ok&&response.status!==403&&response.status!==409)throw Error('Unable to finish preview');
+ previewFinished=true;musicWanted=false;song.pause();$('preview-status').textContent=response.ok?'Your one-time preview has ended. Once payment is verified, your permanent gift link will be unlocked.':'This private preview link is no longer valid. Return to your order to check the current status.';$('back-to-order').hidden=false}
+ catch(e){$('preview-status').textContent='Connection interrupted. Retry to finalize your preview.';$('retry-preview').hidden=false}
+ finally{finishing=false}
+}
+$('back-to-order').onclick=()=>location.href=config.hosted.orderPath;
+$('retry-preview').onclick=finishPreview;
+
+const sky=$('sky'),fx=$('fx'),skyCtx=sky.getContext('2d'),fxCtx=fx.getContext('2d');let W,H,D,stars=[],particles=[],fxRunning=false;
+function resize(){W=innerWidth;H=innerHeight;D=Math.min(devicePixelRatio||1,2);for(let c of[sky,fx]){c.width=W*D;c.height=H*D}for(let c of[skyCtx,fxCtx])c.setTransform(D,0,0,D,0,0);stars=Array.from({length:Math.min(160,Math.floor(W*H/5600))},()=>({x:Math.random()*W,y:Math.random()*H,r:.35+Math.random()*1.35,p:Math.random()*Math.PI*2}));drawSky(0)}
+function drawSky(t){skyCtx.clearRect(0,0,W,H);for(let s of stars){skyCtx.beginPath();skyCtx.fillStyle='rgba(255,229,210,'+(.14+(.5+.5*Math.sin(t*.001+s.p))*.54)+')';skyCtx.arc(s.x,s.y,s.r,0,Math.PI*2);skyCtx.fill()}}
+resize();addEventListener('resize',resize);if(!reduce){function animate(t){drawSky(t);requestAnimationFrame(animate)}requestAnimationFrame(animate)}
+const colors=['#ffcc9d','#ff9fc3','#c6baff','#fff0c0','#f4ad9c'];
+function burst(x,y,count=60,palette=colors){if(reduce)return;for(let i=0;i<count;i++){let a=Math.random()*Math.PI*2,s=1+Math.random()*5;particles.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:1,decay:.008+Math.random()*.012,c:palette[Math.floor(Math.random()*palette.length)],r:1+Math.random()*2})}if(!fxRunning){fxRunning=true;requestAnimationFrame(drawFX)}}
+function drawFX(){fxCtx.clearRect(0,0,W,H);particles=particles.filter(p=>p.life>0);for(let p of particles){p.x+=p.vx;p.y+=p.vy;p.vx*=.99;p.vy+=.03;p.life-=p.decay;fxCtx.globalAlpha=Math.max(0,p.life);fxCtx.fillStyle=p.c;fxCtx.beginPath();fxCtx.arc(p.x,p.y,p.r,0,Math.PI*2);fxCtx.fill()}fxCtx.globalAlpha=1;if(particles.length)requestAnimationFrame(drawFX);else fxRunning=false}
+function celebrate(){if(reduce)return;for(let i=0;i<7;i++)setTimeout(()=>{if(current===9)burst(W*(.1+Math.random()*.8),H*(.12+Math.random()*.48),80)},i*240)}
+$('celebrate').onclick=celebrate;window.addEventListener('pagehide',()=>{stopMic();stopVoice();$('background-song').pause()});
+applyConfig();setCurrent(0);
+})();
+</script>
+</body>
+</html>
